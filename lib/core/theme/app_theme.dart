@@ -64,7 +64,7 @@ class AppTheme {
         ), // Sharp edges
       ),
     ),
-    cardTheme: const CardTheme(
+    cardTheme: const CardThemeData(
       color: surfaceColor,
       elevation: 0,
       shape: RoundedRectangleBorder(

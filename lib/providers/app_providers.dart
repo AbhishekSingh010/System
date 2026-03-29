@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../data/local_db/app_database.dart';
+import '../data/local_db/database.dart';
 import '../services/ai_service.dart';
 import '../services/notification_service.dart';
 
