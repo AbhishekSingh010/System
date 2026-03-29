@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:drift/drift.dart' as drift;
 
 import 'core/theme/app_theme.dart';
@@ -15,7 +16,18 @@ import 'features/reports/reports_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const ProviderScope(child: AscensionApp()));
+
+  // Initialize shared preferences synchronously
+  final sharedPreferences = await SharedPreferences.getInstance();
+
+  runApp(
+    ProviderScope(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(sharedPreferences),
+      ],
+      child: const AscensionApp(),
+    ),
+  );
 }
 
 class AscensionApp extends ConsumerStatefulWidget {
@@ -37,31 +49,27 @@ class _AscensionAppState extends ConsumerState<AscensionApp> {
     final user = await db.getUser();
     if (user == null) {
       // Seed user
-      await db.createUser(
-        drift.UserCompanion(
-          name: const drift.Value("RECRUIT_001"),
-          goal: const drift.Value("ULTIMATE DISCIPLINE AND POWER"),
-        ),
-      );
+      await db.createUser(drift.UserCompanion(
+        name: const drift.Value("RECRUIT_001"),
+        goal: const drift.Value("ULTIMATE DISCIPLINE AND POWER"),
+      ));
       // Seed stats
-      await db.createStats(drift.StatsCompanion(userId: const drift.Value(1)));
+      await db.createStats(drift.StatsCompanion(
+        userId: const drift.Value(1),
+      ));
       // Seed initial missions
-      await db.createMission(
-        drift.MissionsCompanion(
-          title: const drift.Value("100 PUSHUPS. NO EXCUSES."),
-          type: const drift.Value("growth"),
-          difficulty: const drift.Value(3),
-          dateAssigned: drift.Value(DateTime.now()),
-        ),
-      );
-      await db.createMission(
-        drift.MissionsCompanion(
-          title: const drift.Value("READ 10 PAGES OF STOICISM."),
-          type: const drift.Value("daily"),
-          difficulty: const drift.Value(1),
-          dateAssigned: drift.Value(DateTime.now()),
-        ),
-      );
+      await db.createMission(drift.MissionsCompanion(
+        title: const drift.Value("100 PUSHUPS. NO EXCUSES."),
+        type: const drift.Value("growth"),
+        difficulty: const drift.Value(3),
+        dateAssigned: drift.Value(DateTime.now()),
+      ));
+      await db.createMission(drift.MissionsCompanion(
+        title: const drift.Value("READ 10 PAGES OF STOICISM."),
+        type: const drift.Value("daily"),
+        difficulty: const drift.Value(1),
+        dateAssigned: drift.Value(DateTime.now()),
+      ));
       // Refresh state
       ref.invalidate(userProvider);
       ref.invalidate(statsProvider);
@@ -114,10 +122,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           BottomNavigationBarItem(icon: Icon(Icons.warning), label: 'MISSIONS'),
           BottomNavigationBarItem(icon: Icon(Icons.timer), label: 'FOCUS'),
           BottomNavigationBarItem(icon: Icon(Icons.memory), label: 'AI'),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.data_usage),
-            label: 'REPORTS',
-          ),
+          BottomNavigationBarItem(icon: Icon(Icons.data_usage), label: 'REPORTS'),
         ],
       ),
     );

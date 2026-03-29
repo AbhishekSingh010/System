@@ -1,17 +1,33 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../data/local_db/app_database.dart';
 import '../services/ai_service.dart';
 import '../services/notification_service.dart';
 
+// Shared Preferences Provider
+final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
+  throw UnimplementedError('sharedPreferencesProvider must be overridden');
+});
+
+// API Key Provider
+final apiKeyProvider = StateProvider<String?>((ref) {
+  final prefs = ref.watch(sharedPreferencesProvider);
+  return prefs.getString('gemini_api_key');
+});
+
+// DB Provider
 final dbProvider = Provider<AppDatabase>((ref) {
   return AppDatabase();
 });
 
-final aiServiceProvider = Provider<AiService>((ref) {
-  // Use a mock API key for now, in prod fetch securely
-  return AiService('API_KEY_PLACEHOLDER');
+// AI Service Provider (depends on API Key)
+final aiServiceProvider = Provider<AiService?>((ref) {
+  final apiKey = ref.watch(apiKeyProvider);
+  if (apiKey == null || apiKey.isEmpty) return null;
+  return AiService(apiKey);
 });
 
+// Notification Service Provider
 final notificationServiceProvider = Provider<NotificationService>((ref) {
   final service = NotificationService();
   service.init();
@@ -32,14 +48,11 @@ final statsProvider = FutureProvider<StatsEntry?>((ref) async {
 final missionProvider = FutureProvider<List<MissionEntry>>((ref) async {
   final today = DateTime.now();
   final date = DateTime(today.year, today.month, today.day);
-  // simplified fetching
   return ref.watch(dbProvider).getMissionsForDate(date);
 });
 
 // Active Missions List
-final uncompletedMissionProvider = FutureProvider<List<MissionEntry>>((
-  ref,
-) async {
+final uncompletedMissionProvider = FutureProvider<List<MissionEntry>>((ref) async {
   return ref.watch(dbProvider).getUncompletedMissions();
 });
 
